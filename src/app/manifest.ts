@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DAMAC Living App: Monthly ESG Series",
-    short_name: "DAMAC ESG",
+    name: "DAMAC Living App: Monthly Sustainability Series",
+    short_name: "DAMAC Sustainability",
     description:
-      "Monthly ESG Series proposal and weekly resident content showcase for DAMAC Living.",
+      "Monthly Sustainability Series proposal, 4-month editorial plan, and IoM budget brief for DAMAC Living.",
     start_url: "/",
     display: "standalone",
     background_color: "#F8F9FA",

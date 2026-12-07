@@ -4,8 +4,8 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { DEFAULT_COMMERCIAL_VALUES } from "@/data/proposal-data";
 import type { CommercialValues } from "@/types/proposal";
 
-const STORAGE_KEY = "damac_esg_proposal_commercials_v1";
-const STORE_EVENT = "damac-esg-commercials-change";
+const STORAGE_KEY = "damac_sustainability_proposal_commercials_v2";
+const STORE_EVENT = "damac-sustainability-commercials-change";
 const SERVER_SNAPSHOT = JSON.stringify(DEFAULT_COMMERCIAL_VALUES);
 
 function subscribe(callback: () => void): () => void {
@@ -36,10 +36,26 @@ function parseValues(raw: string): CommercialValues {
     return {
       ...DEFAULT_COMMERCIAL_VALUES,
       ...parsed,
+      packagesCount: parsed.packagesCount === 24 ? 24 : 12,
+      currency: parsed.currency === "USD" ? "USD" : "AED",
     };
   } catch {
     return DEFAULT_COMMERCIAL_VALUES;
   }
+}
+
+export function parseNumericInput(raw: string): number | null {
+  const cleaned = raw.replace(/,/g, "").match(/\d+(\.\d+)?/);
+  if (!cleaned) return null;
+  const num = Number.parseFloat(cleaned[0]);
+  return Number.isFinite(num) ? num : null;
+}
+
+export function formatMoney(amount: number, currency: "AED" | "USD"): string {
+  const formatted = new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+  }).format(amount);
+  return `${currency} ${formatted}`;
 }
 
 export function useCommercialFees() {
@@ -47,7 +63,7 @@ export function useCommercialFees() {
   const values = useMemo(() => parseValues(raw), [raw]);
 
   const updateField = useCallback(
-    (field: keyof CommercialValues, value: string) => {
+    <K extends keyof CommercialValues>(field: K, value: CommercialValues[K]) => {
       const current = parseValues(getSnapshot());
       const next: CommercialValues = { ...current, [field]: value };
       try {
@@ -69,5 +85,51 @@ export function useCommercialFees() {
     window.dispatchEvent(new Event(STORE_EVENT));
   }, []);
 
-  return { values, updateField, clearFields };
+  const totals = useMemo(() => {
+    const hourInputs = [
+      values.stage1Hours,
+      values.stage2Hours,
+      values.stage3Hours,
+      values.stage4Hours,
+      values.stage5Hours,
+    ];
+    const parsedHours = hourInputs
+      .map(parseNumericInput)
+      .filter((n): n is number => n !== null);
+    const totalHours =
+      parsedHours.length > 0
+        ? parsedHours.reduce((sum, n) => sum + n, 0)
+        : null;
+
+    const amountInputs = [
+      values.stage1Amount,
+      values.stage2Amount,
+      values.stage3Amount,
+      values.stage4Amount,
+      values.stage5Amount,
+    ];
+    const parsedAmounts = amountInputs
+      .map(parseNumericInput)
+      .filter((n): n is number => n !== null);
+    const stageSum =
+      parsedAmounts.length > 0
+        ? parsedAmounts.reduce((sum, n) => sum + n, 0)
+        : null;
+
+    const overrideAmount = parseNumericInput(values.packageAmountOverride);
+    const packageAmount =
+      overrideAmount !== null ? overrideAmount : stageSum;
+
+    const annualTotal =
+      packageAmount !== null ? packageAmount * values.packagesCount : null;
+
+    return {
+      totalHours,
+      stageSum,
+      packageAmount,
+      annualTotal,
+    };
+  }, [values]);
+
+  return { values, totals, updateField, clearFields };
 }

@@ -5,16 +5,17 @@ import { AppShell } from "@/components/AppShell";
 import { TopNav } from "@/components/TopNav";
 import { BottomNav } from "@/components/BottomNav";
 import { OverviewTab } from "@/components/OverviewTab";
-import { WeeklyPlanTab } from "@/components/WeeklyPlanTab";
+import { EditorialPlanTab } from "@/components/EditorialPlanTab";
 import { OperatingModelTab } from "@/components/OperatingModelTab";
 import { CommercialsTab } from "@/components/CommercialsTab";
-import { UserGuideModal } from "@/components/UserGuideModal";
-import type { ProposalTabId, WeekNumber } from "@/types/proposal";
+import { AssumptionsTab } from "@/components/AssumptionsTab";
+import { ExecutiveSummaryModal } from "@/components/ExecutiveSummaryModal";
+import type { EditorialMonthNumber, ProposalTabId } from "@/types/proposal";
 
 export function ProposalApp() {
   const [activeTab, setActiveTab] = useState<ProposalTabId>("overview");
-  const [activeWeek, setActiveWeek] = useState<WeekNumber>(1);
-  const [guideOpen, setGuideOpen] = useState(false);
+  const [activeMonth, setActiveMonth] = useState<EditorialMonthNumber>(1);
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
   const handleNavigate = (tab: ProposalTabId) => {
@@ -23,11 +24,11 @@ export function ProposalApp() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleOpenWeeklyPlan = (week?: WeekNumber) => {
-    if (week) {
-      setActiveWeek(week);
+  const handleOpenEditorialMonth = (month?: EditorialMonthNumber) => {
+    if (month) {
+      setActiveMonth(month);
     }
-    handleNavigate("weekly");
+    handleNavigate("plan");
   };
 
   return (
@@ -35,37 +36,49 @@ export function ProposalApp() {
       <TopNav
         activeTab={activeTab}
         onSelectTab={handleNavigate}
-        onOpenGuide={() => setGuideOpen(true)}
+        onOpenExecutivePdf={() => setPdfModalOpen(true)}
       />
 
       <main
         ref={mainRef}
-        className="flex-1 min-h-0 overflow-y-auto lg:overflow-visible mobile-scroll w-full"
+        className="no-print flex-1 min-h-0 overflow-y-auto lg:overflow-visible mobile-scroll w-full"
       >
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6 lg:px-8 pt-4 md:pt-7 pb-8 md:pb-12">
+        <div className="max-w-[1260px] mx-auto px-4 md:px-6 lg:px-8 pt-4 md:pt-7 pb-8 md:pb-12">
           {activeTab === "overview" && (
             <OverviewTab
-              onOpenWeeklyPlan={handleOpenWeeklyPlan}
+              onOpenEditorialMonth={handleOpenEditorialMonth}
               onNavigateTab={handleNavigate}
             />
           )}
 
-          {activeTab === "weekly" && (
-            <WeeklyPlanTab
-              activeWeek={activeWeek}
-              onSelectWeek={setActiveWeek}
+          {activeTab === "plan" && (
+            <EditorialPlanTab
+              activeMonth={activeMonth}
+              onSelectMonth={setActiveMonth}
             />
           )}
 
           {activeTab === "workflow" && <OperatingModelTab />}
 
-          {activeTab === "commercials" && <CommercialsTab />}
+          {activeTab === "commercials" && (
+            <CommercialsTab
+              onOpenExecutivePdf={() => setPdfModalOpen(true)}
+            />
+          )}
+
+          {activeTab === "assumptions" && (
+            <AssumptionsTab
+              onOpenExecutivePdf={() => setPdfModalOpen(true)}
+            />
+          )}
         </div>
       </main>
 
       <BottomNav activeTab={activeTab} onSelectTab={handleNavigate} />
 
-      {guideOpen && <UserGuideModal onClose={() => setGuideOpen(false)} />}
+      {pdfModalOpen && (
+        <ExecutiveSummaryModal onClose={() => setPdfModalOpen(false)} />
+      )}
     </AppShell>
   );
 }
