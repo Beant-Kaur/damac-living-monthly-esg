@@ -46,13 +46,10 @@ export function OverviewTab({
   onOpenEditorialMonth,
   onNavigateTab,
 }: OverviewTabProps) {
-  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState(0);
   const [selectedPillarId, setSelectedPillarId] = useState<string>(
     SUSTAINABILITY_PILLARS[0].id
   );
 
-  const activePhoto =
-    HERO_CONTENT.photos[selectedPhotoIdx] ?? HERO_CONTENT.photos[0];
   const selectedPillar =
     SUSTAINABILITY_PILLARS.find((p) => p.id === selectedPillarId) ??
     SUSTAINABILITY_PILLARS[0];
@@ -95,69 +92,39 @@ export function OverviewTab({
 
   return (
     <div className="space-y-8 animate-view-in">
-      {/* Hero Banner: Focused Headline, Clear Purpose ("The Why"), & Real DAMAC Greenery Showcase */}
+      {/* Hero Section: Focused Purpose Left + Single Static Bright Community Photo on Clean Light Surface Right */}
       <section
         aria-label="Proposal overview hero"
-        className="rounded-3xl bg-[#121417] text-white overflow-hidden border border-[#242830] shadow-[0_14px_34px_-12px_rgba(18,20,23,0.45)]"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-6 p-6 md:p-9 flex flex-col justify-center space-y-4">
-            <h1 className="text-[26px] md:text-[34px] font-bold tracking-[-0.025em] leading-tight text-white">
-              {HERO_CONTENT.title}
-            </h1>
-            <p className="text-[14.5px] md:text-[15.5px] leading-relaxed text-[#D4D7DD] max-w-xl">
-              {HERO_CONTENT.subtitle}
-            </p>
-          </div>
+        <div className="lg:col-span-6 rounded-3xl bg-[#121417] text-white p-6 md:p-9 flex flex-col justify-center space-y-4 border border-[#242830] shadow-[0_14px_34px_-12px_rgba(18,20,23,0.4)]">
+          <h1 className="text-[26px] md:text-[34px] font-bold tracking-[-0.025em] leading-tight text-white">
+            {HERO_CONTENT.title}
+          </h1>
+          <p className="text-[14.5px] md:text-[15.5px] leading-relaxed text-[#D4D7DD] max-w-xl">
+            {HERO_CONTENT.subtitle}
+          </p>
+        </div>
 
-          {/* Right Panel: Real DAMAC Hills & Lagoons Community Photography Showcase */}
-          <div className="lg:col-span-6 flex flex-col bg-[#181B20] border-t lg:border-t-0 lg:border-l border-[#242830]">
-            <div className="relative aspect-16/10 w-full flex-1 min-h-[220px] overflow-hidden bg-[#121417]">
-              <Image
-                src={activePhoto.src}
-                alt={activePhoto.alt}
-                fill
-                priority
-                className="object-cover transition-opacity duration-300"
-              />
-            </div>
-
-            <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-[#121417]/95 border-t border-[#242830]">
-              <span className="text-[12.5px] font-medium text-[#E8CF96]">
-                {HERO_CONTENT.caption}
-              </span>
-
-              <div
-                role="group"
-                aria-label="Select DAMAC community photograph"
-                className="inline-flex items-center gap-1.5"
-              >
-                {HERO_CONTENT.photos.map((photo, idx) => {
-                  const active = idx === selectedPhotoIdx;
-                  return (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      onClick={() => setSelectedPhotoIdx(idx)}
-                      aria-pressed={active}
-                      className={`min-h-[44px] md:min-h-[38px] rounded-lg px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${
-                        active
-                          ? "bg-[#10B981] text-[#052E22]"
-                          : "bg-white/10 text-[#D4D7DD] hover:bg-white/15"
-                      }`}
-                    >
-                      {photo.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+        {/* Light/Clean Right Panel Framing Single Static Rounded Community Greenery Photo */}
+        <div className="lg:col-span-6 rounded-3xl bg-white border border-[#E5E7EB] p-3 md:p-4 flex items-center shadow-[0_4px_16px_-6px_rgba(18,20,23,0.08)]">
+          <div className="relative aspect-16/10 w-full h-full min-h-[220px] rounded-2xl overflow-hidden bg-[#F8F9FA]">
+            <Image
+              src={HERO_CONTENT.photo.src}
+              alt={HERO_CONTENT.photo.alt}
+              fill
+              priority
+              className="object-cover"
+            />
           </div>
         </div>
       </section>
 
       {/* Problem & Proposed Solution — Concise & Plain Language */}
-      <section aria-label="Why bringing sustainability stories matters" className="space-y-4">
+      <section
+        aria-label="Why bringing sustainability stories matters"
+        className="space-y-4"
+      >
         <h2 className="text-[19px] md:text-[22px] font-bold tracking-[-0.02em] text-[#121417]">
           {WHY_IT_MATTERS.sectionTitle}
         </h2>
@@ -354,7 +321,7 @@ export function OverviewTab({
             </div>
           </div>
 
-          {/* Two Quick-Navigation Buttons Placed Directly Below the Wheel */}
+          {/* Quick-Navigation Buttons Placed Directly Below the Wheel */}
           <div className="pt-4 border-t border-[#E5E7EB] flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"

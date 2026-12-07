@@ -9,13 +9,11 @@ import { EditorialPlanTab } from "@/components/EditorialPlanTab";
 import { OperatingModelTab } from "@/components/OperatingModelTab";
 import { CommercialsTab } from "@/components/CommercialsTab";
 import { AssumptionsTab } from "@/components/AssumptionsTab";
-import { ExecutiveSummaryModal } from "@/components/ExecutiveSummaryModal";
 import type { EditorialMonthNumber, ProposalTabId } from "@/types/proposal";
 
 export function ProposalApp() {
   const [activeTab, setActiveTab] = useState<ProposalTabId>("overview");
   const [activeMonth, setActiveMonth] = useState<EditorialMonthNumber>(1);
-  const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
   const handleNavigate = (tab: ProposalTabId) => {
@@ -33,15 +31,11 @@ export function ProposalApp() {
 
   return (
     <AppShell>
-      <TopNav
-        activeTab={activeTab}
-        onSelectTab={handleNavigate}
-        onOpenExecutivePdf={() => setPdfModalOpen(true)}
-      />
+      <TopNav activeTab={activeTab} onSelectTab={handleNavigate} />
 
       <main
         ref={mainRef}
-        className="no-print flex-1 min-h-0 overflow-y-auto lg:overflow-visible mobile-scroll w-full"
+        className="flex-1 min-h-0 overflow-y-auto lg:overflow-visible mobile-scroll w-full"
       >
         <div className="max-w-[1260px] mx-auto px-4 md:px-6 lg:px-8 pt-4 md:pt-7 pb-8 md:pb-12">
           {activeTab === "overview" && (
@@ -60,25 +54,13 @@ export function ProposalApp() {
 
           {activeTab === "workflow" && <OperatingModelTab />}
 
-          {activeTab === "commercials" && (
-            <CommercialsTab
-              onOpenExecutivePdf={() => setPdfModalOpen(true)}
-            />
-          )}
+          {activeTab === "commercials" && <CommercialsTab />}
 
-          {activeTab === "assumptions" && (
-            <AssumptionsTab
-              onOpenExecutivePdf={() => setPdfModalOpen(true)}
-            />
-          )}
+          {activeTab === "assumptions" && <AssumptionsTab />}
         </div>
       </main>
 
       <BottomNav activeTab={activeTab} onSelectTab={handleNavigate} />
-
-      {pdfModalOpen && (
-        <ExecutiveSummaryModal onClose={() => setPdfModalOpen(false)} />
-      )}
     </AppShell>
   );
 }

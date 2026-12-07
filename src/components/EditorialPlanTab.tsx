@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  Award,
   BarChart3,
   Check,
   CheckCircle2,
@@ -12,7 +13,9 @@ import {
   FileText,
   Flame,
   HelpCircle,
+  Loader2,
   RotateCcw,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import {
@@ -30,17 +33,29 @@ interface EditorialPlanTabProps {
   onSelectMonth: (month: EditorialMonthNumber) => void;
 }
 
+type ChallengeStatus = "idle" | "reviewing" | "submitted";
+
+interface ChallengeEntry {
+  fileName: string;
+  isPdf: boolean;
+  previewUrl: string | null;
+}
+
 export function EditorialPlanTab({
   activeMonth,
   onSelectMonth,
 }: EditorialPlanTabProps) {
-  // Month 02 state: Challenge proof upload simulation / file selection
-  const [proofUploads, setProofUploads] = useState<Record<string, string>>({});
+  // Month 02 interactive bill / photo upload state
+  const [challengeStatus, setChallengeStatus] =
+    useState<ChallengeStatus>("idle");
+  const [challengeEntry, setChallengeEntry] = useState<ChallengeEntry | null>(
+    null
+  );
 
-  // Month 03 state: Digest card focus
+  // Month 03 digest card selection
   const [digestIdx, setDigestIdx] = useState(0);
 
-  // Month 04 state: Resident Pulse Survey & Household Sustainability Quiz
+  // Month 04 Resident Pulse Survey & Household Quiz state
   const [pollAnswers, setPollAnswers] = useState<{
     carpool: string | null;
     ev: string | null;
@@ -57,6 +72,25 @@ export function EditorialPlanTab({
   const [quizScore, setQuizScore] = useState(0);
   const [quizDone, setQuizDone] = useState(false);
 
+  // Revoke temporary object URLs on change/unmount
+  useEffect(() => {
+    const currentUrl = challengeEntry?.previewUrl;
+    return () => {
+      if (currentUrl) {
+        URL.revokeObjectURL(currentUrl);
+      }
+    };
+  }, [challengeEntry]);
+
+  // Brief 1-second simulated review state after Month 02 entry submission
+  useEffect(() => {
+    if (challengeStatus !== "reviewing") return;
+    const timer = window.setTimeout(() => {
+      setChallengeStatus("submitted");
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [challengeStatus]);
+
   const activeMeta =
     EDITORIAL_MONTHS.find((m) => m.month === activeMonth) ??
     EDITORIAL_MONTHS[0];
@@ -72,6 +106,40 @@ export function EditorialPlanTab({
       case 4:
         return BarChart3;
     }
+  };
+
+  // Month 02 helpers
+  const startReviewWithEntry = (entry: ChallengeEntry) => {
+    setChallengeEntry(entry);
+    setChallengeStatus("reviewing");
+  };
+
+  const handleFileChange = (file: File | undefined) => {
+    if (!file) return;
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+    const previewUrl = !isPdf && file.type.startsWith("image/")
+      ? URL.createObjectURL(file)
+      : null;
+    startReviewWithEntry({
+      fileName: file.name,
+      isPdf,
+      previewUrl,
+    });
+  };
+
+  const handleTrySampleBill = () => {
+    startReviewWithEntry({
+      fileName: MONTH2_CHALLENGE.sampleFileName,
+      isPdf: true,
+      previewUrl: null,
+    });
+  };
+
+  const handleResetUpload = () => {
+    setChallengeStatus("idle");
+    setChallengeEntry(null);
   };
 
   // Month 04 Quiz helpers
@@ -105,16 +173,18 @@ export function EditorialPlanTab({
     (pollAnswers.ev ? 1 : 0) +
     (pollAnswers.events ? 1 : 0);
 
+  const hasMonthlyContribution = pollSubmitted || quizDone;
+
   return (
     <div className="space-y-6 animate-view-in">
-      {/* Section Header */}
+      {/* Header */}
       <div>
         <h1 className="text-[20px] md:text-[24px] font-bold tracking-[-0.02em] text-[#121417]">
           4-Month Editorial Plan Examples
         </h1>
         <p className="mt-1 text-[13.5px] text-[#525C6B]">
-          One curated sustainability piece published every month inside the
-          DAMAC Living App. Select any month below to preview it.
+          One sustainability piece published each month inside the DAMAC Living
+          App. Select any month to preview it.
         </p>
       </div>
 
@@ -175,34 +245,32 @@ export function EditorialPlanTab({
         })}
       </div>
 
-      {/* Active Month Stage */}
+      {/* Active Month Container */}
       <section
         aria-label={`${activeMeta.monthLabel}: ${activeMeta.title}`}
         className="rounded-2xl bg-white border border-[#E5E7EB] p-5 md:p-7 space-y-6 shadow-[0_4px_16px_-6px_rgba(18,20,23,0.08)]"
       >
-        {/* Active Month Banner */}
+        {/* Month Banner */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
           <div>
             <h2 className="text-[20px] md:text-[22px] font-bold tracking-[-0.02em] text-[#121417]">
               {activeMeta.monthLabel}: {activeMeta.title}
             </h2>
-            <p className="mt-1 text-[13.5px] text-[#475569]">
-              {activeMeta.description}
-            </p>
+            {activeMeta.description && (
+              <p className="mt-1 text-[13.5px] text-[#475569]">
+                {activeMeta.description}
+              </p>
+            )}
           </div>
           <span className="self-start md:self-auto inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#10B981]/30 px-3 py-1 text-[12px] font-semibold text-[#065F46] shrink-0">
             {activeMeta.formatTag} · {activeMeta.themeTag}
           </span>
         </div>
 
-        {/* MONTH 01: Clean Educational Video Only ("Less Is More") */}
+        {/* MONTH 01: Clean Video Player + Single Concise 2-Line Description */}
         {activeMonth === 1 && (
-          <div className="max-w-3xl mx-auto space-y-4 animate-view-in">
-            <h3 className="text-[19px] md:text-[21px] font-bold text-[#121417]">
-              {MONTH1_VIDEO.title}
-            </h3>
-
-            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-[#121417] border border-[#E5E7EB] shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center animate-view-in">
+            <div className="lg:col-span-7 aspect-video w-full rounded-2xl overflow-hidden bg-[#121417] border border-[#E5E7EB] shadow-xs">
               <video
                 controls
                 playsInline
@@ -215,20 +283,21 @@ export function EditorialPlanTab({
               </video>
             </div>
 
-            <p className="text-[14px] leading-relaxed text-[#475569]">
-              {MONTH1_VIDEO.description}
-            </p>
-
-            <p className="text-[12.5px] text-[#525C6B] italic">
-              {MONTH1_VIDEO.customizationNote}
-            </p>
+            <div className="lg:col-span-5 space-y-3">
+              <h3 className="text-[20px] font-bold text-[#121417]">
+                {MONTH1_VIDEO.title}
+              </h3>
+              <p className="text-[14.5px] leading-relaxed text-[#475569]">
+                {MONTH1_VIDEO.description}
+              </p>
+            </div>
           </div>
         )}
 
-        {/* MONTH 02: Community Action Challenge (Uploaded File 4 + Proof Upload Preview) */}
+        {/* MONTH 02: Interactive Utility Bill & Photo Upload with Instant Impact Result */}
         {activeMonth === 2 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-view-in">
-            {/* Uploaded File 4 Visual Graphic (object-contain on seamless #F9FEEA canvas) */}
+            {/* Uploaded File 4 Visual Graphic */}
             <div className="lg:col-span-5 rounded-2xl border border-[#E5E7EB] bg-[#F9FEEA] p-4 flex items-center justify-center">
               <div className="relative w-full aspect-square max-w-[360px]">
                 <Image
@@ -240,7 +309,7 @@ export function EditorialPlanTab({
               </div>
             </div>
 
-            {/* Interactive Challenge Participation Preview */}
+            {/* Interactive Upload & Instant Impact Card */}
             <div className="lg:col-span-7 space-y-4">
               <div className="rounded-2xl bg-[#ECFDF5] border border-[#10B981]/35 p-5 space-y-2">
                 <h3 className="text-[17px] font-bold text-[#052E22]">
@@ -251,87 +320,150 @@ export function EditorialPlanTab({
                 </p>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-[14px] font-bold text-[#121417]">
-                    Resident Proof Upload Preview
-                  </h4>
-                  {Object.keys(proofUploads).length > 0 && (
+              {challengeStatus === "idle" && (
+                <div className="rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] p-5 space-y-4">
+                  <div className="space-y-1">
+                    <div className="text-[14px] font-bold text-[#121417]">
+                      {MONTH2_CHALLENGE.uploadLabel}
+                    </div>
+                    <p className="text-[12.5px] text-[#525C6B]">
+                      Supports JPG, PNG, and PDF utility bills.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex items-center gap-2 min-h-[46px] cursor-pointer rounded-xl bg-white border border-[#E5E7EB] px-4 py-2.5 text-[13px] font-semibold text-[#121417] hover:bg-[#F1F5F9] transition-colors">
+                      <Upload className="w-4 h-4 text-[#047857]" />
+                      <span>Choose Image or PDF Bill</span>
+                      <input
+                        type="file"
+                        accept="image/*,.pdf"
+                        className="sr-only"
+                        onChange={(e) => handleFileChange(e.target.files?.[0])}
+                      />
+                    </label>
+
                     <button
                       type="button"
-                      onClick={() => setProofUploads({})}
-                      className="text-[12px] font-semibold text-[#525C6B] hover:text-[#121417]"
+                      onClick={handleTrySampleBill}
+                      className="inline-flex items-center gap-2 min-h-[46px] rounded-xl bg-[#10B981] px-4 py-2.5 text-[13px] font-bold text-[#052E22] hover:bg-[#34D399] transition-colors"
                     >
-                      Clear Previews
+                      <Sparkles className="w-4 h-4" />
+                      <span>Try Sample Bill</span>
                     </button>
-                  )}
+                  </div>
                 </div>
+              )}
 
-                {MONTH2_CHALLENGE.proofSlots.map((slot) => {
-                  const uploadedFile = proofUploads[slot.id];
-                  return (
-                    <div
-                      key={slot.id}
-                      className={`rounded-2xl border p-4 transition-colors ${
-                        uploadedFile
-                          ? "bg-[#ECFDF5] border-[#10B981]"
-                          : "bg-[#F8F9FA] border-[#E5E7EB]"
-                      }`}
+              {challengeStatus === "reviewing" && challengeEntry && (
+                <div
+                  role="status"
+                  className="rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] p-5 space-y-4 animate-view-in"
+                >
+                  <div className="flex items-center gap-4">
+                    {challengeEntry.previewUrl ? (
+                      <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#E5E7EB] shrink-0 bg-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={challengeEntry.previewUrl}
+                          alt="Uploaded entry preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center w-16 h-16 rounded-xl bg-[#ECFDF5] border border-[#10B981]/40 text-[#047857] shrink-0">
+                        <FileText className="w-7 h-7" />
+                      </div>
+                    )}
+
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 text-[14px] font-bold text-[#121417]">
+                        <Loader2 className="w-4 h-4 text-[#10B981] animate-spin shrink-0" />
+                        <span>Reviewing your Earth Month entry...</span>
+                      </div>
+                      <p className="text-[12.5px] text-[#525C6B] truncate">
+                        {challengeEntry.fileName}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {challengeStatus === "submitted" && challengeEntry && (
+                <div className="rounded-2xl bg-[#ECFDF5] border border-[#10B981] p-5 space-y-4 animate-view-in">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121417] px-3 py-1 text-[11.5px] font-bold text-[#E8CF96]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                      <span>{MONTH2_CHALLENGE.confirmation.badge}</span>
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={handleResetUpload}
+                      className="inline-flex items-center gap-1.5 min-h-[36px] text-[12.5px] font-bold text-[#065F46] hover:underline"
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="text-[14px] font-bold text-[#121417]">
-                            {slot.title}
-                          </div>
-                          <p className="text-[12.5px] text-[#475569] leading-snug">
-                            {uploadedFile
-                              ? `Attached: ${uploadedFile} — Ready for community challenge entry.`
-                              : slot.subtitle}
-                          </p>
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Test Another Upload</span>
+                    </button>
+                  </div>
+
+                  {/* Preview Thumbnail / PDF Bill Badge + Confirmation Header */}
+                  <div className="flex items-center gap-3.5 rounded-xl bg-white border border-[#10B981]/30 p-3.5">
+                    {challengeEntry.previewUrl ? (
+                      <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#E5E7EB] shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={challengeEntry.previewUrl}
+                          alt="Submitted challenge proof"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center w-14 h-14 rounded-lg bg-[#FEF9EC] border border-[#C5A059]/60 text-[#8A6A28] shrink-0">
+                        <FileText className="w-5 h-5" />
+                        <span className="text-[10px] font-bold">
+                          {challengeEntry.isPdf ? "PDF Bill" : "Photo"}
+                        </span>
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h4 className="text-[16px] font-bold text-[#052E22]">
+                        {MONTH2_CHALLENGE.confirmation.title}
+                      </h4>
+                      <p className="text-[12.5px] text-[#475569] truncate">
+                        {challengeEntry.fileName}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 3 Clean Household Impact Metrics */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {MONTH2_CHALLENGE.confirmation.metrics.map((m) => (
+                      <div
+                        key={m.value}
+                        className="rounded-xl bg-white border border-[#10B981]/30 p-3.5 text-center"
+                      >
+                        <div className="text-[11px] font-semibold text-[#525C6B]">
+                          {m.label}
                         </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <label className="inline-flex items-center gap-1.5 min-h-[44px] cursor-pointer rounded-xl bg-white border border-[#E5E7EB] px-3.5 py-2 text-[12.5px] font-semibold text-[#121417] hover:bg-[#F1F5F9] transition-colors">
-                            <Upload className="w-3.5 h-3.5 text-[#047857]" />
-                            <span>
-                              {uploadedFile ? "Change File" : "Choose Photo / Bill"}
-                            </span>
-                            <input
-                              type="file"
-                              accept="image/*,.pdf"
-                              className="sr-only"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  setProofUploads((prev) => ({
-                                    ...prev,
-                                    [slot.id]: file.name,
-                                  }));
-                                }
-                              }}
-                            />
-                          </label>
-
-                          {!uploadedFile && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setProofUploads((prev) => ({
-                                  ...prev,
-                                  [slot.id]: slot.sampleName,
-                                }))
-                              }
-                              className="min-h-[44px] rounded-xl bg-[#121417] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#1E2229] transition-colors"
-                            >
-                              Demo Proof
-                            </button>
-                          )}
+                        <div className="mt-1 text-[14.5px] font-bold text-[#047857] tabular-nums">
+                          {m.value}
                         </div>
                       </div>
+                    ))}
+                  </div>
+
+                  {/* Community Standing */}
+                  <div className="rounded-xl bg-[#121417] text-white p-4 space-y-1">
+                    <div className="text-[13.5px] font-semibold text-[#A7F3D0]">
+                      {MONTH2_CHALLENGE.confirmation.standing}
                     </div>
-                  );
-                })}
-              </div>
+                    <p className="text-[12px] text-[#D4D7DD]">
+                      {MONTH2_CHALLENGE.confirmation.note}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -354,7 +486,6 @@ export function EditorialPlanTab({
                   }`}
                 >
                   <div>
-                    {/* Full-Width 16:9 Real Photo Container */}
                     <div className="relative aspect-video w-full overflow-hidden bg-[#ECEEF1]">
                       <Image
                         src={card.imageSrc}
@@ -414,12 +545,12 @@ export function EditorialPlanTab({
           </div>
         )}
 
-        {/* MONTH 04: Visual Header Banner (Uploaded File 2) + Resident Poll + Interactive Quiz */}
+        {/* MONTH 04: Visual Header + Instant Impact Poll Results + Contributor Streak + Next Month Teaser */}
         {activeMonth === 4 && (
           <div className="space-y-8 animate-view-in">
             {/* Sleek 16:9 Uploaded File 2 Header Banner */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] p-4 md:p-5">
-              <div className="lg:col-span-6 relative aspect-video w-full rounded-xl overflow-hidden bg-[#121417]">
+              <div className="lg:col-span-6 relative aspect-video w-full rounded-xl overflow-hidden bg-white">
                 <Image
                   src="/damac-community-2.jpg"
                   alt="Aerial view of sunlit DAMAC Lagoons residences and greenery"
@@ -427,72 +558,146 @@ export function EditorialPlanTab({
                   className="object-cover"
                 />
               </div>
-              <div className="lg:col-span-6 space-y-2 px-1">
+              <div className="lg:col-span-6 space-y-3 px-1">
                 <span className="inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#10B981]/30 px-3 py-0.5 text-[11.5px] font-bold text-[#065F46]">
-                  Community Feedback &amp; Quick Knowledge Check
+                  Community Votes Shape Neighborhood Initiatives
                 </span>
                 <h3 className="text-[18px] md:text-[20px] font-bold text-[#121417]">
-                  Listening to Residents Across Our Neighborhoods
+                  Listening to Residents Every Month
                 </h3>
                 <p className="text-[13.5px] text-[#475569] leading-relaxed">
-                  Residents share preferences on neighborhood carpooling, EV
-                  parking, and family sustainability gatherings, plus take a
-                  quick 4-question household check based on our monthly series.
+                  Vote below to see live neighborhood preferences and earn your
+                  Monthly Community Contributor recognition.
                 </p>
+
+                {/* Live Monthly Streak Status Pill */}
+                <div className="rounded-xl bg-white border border-[#E5E7EB] p-3 flex items-center gap-3">
+                  <span
+                    className={`flex items-center justify-center w-9 h-9 rounded-lg shrink-0 ${
+                      hasMonthlyContribution
+                        ? "bg-[#10B981] text-[#052E22]"
+                        : "bg-[#FEF9EC] text-[#8A6A28]"
+                    }`}
+                  >
+                    <Award className="w-5 h-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-bold text-[#121417]">
+                      {hasMonthlyContribution
+                        ? "Monthly Community Contributor"
+                        : "Earn Neighbor Recognition"}
+                    </div>
+                    <div className="text-[12px] text-[#525C6B] tabular-nums">
+                      {hasMonthlyContribution
+                        ? "1 of 4 Monthly Pulses Completed · Unlock Neighbor Recognition"
+                        : "Vote in the pulse survey or finish the quiz below to unlock your badge"}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Part A: Tap-to-Vote Resident Pulse Survey */}
+            {/* Part 1: Resident Pulse Survey with Instant Community Results & Impact Reveal */}
             <div className="space-y-4">
               <h3 className="text-[17px] font-bold text-[#121417]">
                 1. Community Resident Pulse Survey
               </h3>
 
               {pollSubmitted ? (
-                <div className="max-w-2xl mx-auto rounded-2xl bg-[#ECFDF5] border border-[#10B981]/40 p-6 space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2
-                      className="w-6 h-6 text-[#047857] shrink-0"
-                      strokeWidth={2.2}
-                    />
-                    <h4 className="text-[18px] font-bold text-[#052E22]">
-                      Thank You for Sharing Your Feedback
-                    </h4>
-                  </div>
-                  <p className="text-[13.5px] text-[#065F46] leading-relaxed">
-                    Resident responses guide shared carpooling, electric-vehicle
-                    readiness, and welcoming community events across DAMAC
-                    neighborhoods.
-                  </p>
+                <div className="rounded-2xl bg-[#ECFDF5] border border-[#10B981]/45 p-5 md:p-6 space-y-5 animate-view-in">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2
+                          className="w-5 h-5 text-[#047857] shrink-0"
+                          strokeWidth={2.2}
+                        />
+                        <h4 className="text-[18px] font-bold text-[#052E22]">
+                          Your Voice Shapes Our Community
+                        </h4>
+                      </div>
+                      <p className="text-[13.5px] text-[#065F46] leading-relaxed">
+                        Resident votes directly guide next month&apos;s
+                        neighborhood projects—like EV chargers, shaded walking
+                        trails, and community recycling hubs.
+                      </p>
+                    </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setPollSubmitted(false)}
+                      className="inline-flex items-center justify-center min-h-[44px] self-start rounded-xl bg-white border border-[#10B981]/40 px-4 py-2 text-[13px] font-semibold text-[#065F46] hover:bg-[#D1FAE5] transition-colors shrink-0"
+                    >
+                      Change My Answers
+                    </button>
+                  </div>
+
+                  {/* Live Community Vote Percentage Bars */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                     {MONTH4_SURVEY_QUESTIONS.map((q) => {
-                      const chosenOpt = q.options.find(
-                        (o) => o.id === pollAnswers[q.id]
-                      );
+                      const pickedId = pollAnswers[q.id];
+                      const totalVotes =
+                        q.options.reduce((sum, o) => sum + o.baseVotes, 0) +
+                        (pickedId ? 1 : 0);
+
                       return (
                         <div
                           key={q.id}
-                          className="rounded-xl bg-white border border-[#10B981]/30 p-3.5"
+                          className="rounded-2xl bg-white border border-[#10B981]/30 p-4 space-y-3"
                         >
-                          <div className="text-[11px] font-bold text-[#047857]">
-                            {q.topic}
+                          <div>
+                            <div className="text-[11px] font-bold text-[#047857]">
+                              {q.topic}
+                            </div>
+                            <div className="mt-0.5 text-[13.5px] font-bold text-[#121417] leading-snug">
+                              {q.question}
+                            </div>
                           </div>
-                          <div className="mt-1 text-[13px] font-semibold text-[#121417] leading-snug">
-                            {chosenOpt?.label}
+
+                          <div className="space-y-2.5 pt-1">
+                            {q.options.map((opt) => {
+                              const isUserPick = opt.id === pickedId;
+                              const votes =
+                                opt.baseVotes + (isUserPick ? 1 : 0);
+                              const pct = Math.round(
+                                (votes / totalVotes) * 100
+                              );
+
+                              return (
+                                <div key={opt.id} className="space-y-1">
+                                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                                    <span
+                                      className={
+                                        isUserPick
+                                          ? "font-bold text-[#065F46]"
+                                          : "font-medium text-[#475569]"
+                                      }
+                                    >
+                                      {opt.label}
+                                      {isUserPick && " (Your Vote)"}
+                                    </span>
+                                    <span className="font-bold text-[#121417] tabular-nums shrink-0">
+                                      {pct}%
+                                    </span>
+                                  </div>
+                                  <div className="h-2 w-full rounded-full bg-[#F1F5F9] overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full transition-[width] duration-500 ${
+                                        isUserPick
+                                          ? "bg-[#10B981]"
+                                          : "bg-[#CBD5E1]"
+                                      }`}
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       );
                     })}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setPollSubmitted(false)}
-                    className="inline-flex items-center justify-center min-h-[44px] rounded-xl bg-white border border-[#10B981]/40 px-4 py-2 text-[13px] font-semibold text-[#065F46] hover:bg-[#D1FAE5] transition-colors"
-                  >
-                    Change My Answers
-                  </button>
                 </div>
               ) : (
                 <form
@@ -574,7 +779,7 @@ export function EditorialPlanTab({
                       }`}
                     >
                       {pollCount === 3
-                        ? "Share My Feedback"
+                        ? "Vote & See Community Results"
                         : `Please answer all 3 questions (${pollCount}/3)`}
                     </button>
                   </div>
@@ -582,7 +787,7 @@ export function EditorialPlanTab({
               )}
             </div>
 
-            {/* Part B: Relocated Multiple-Choice Quiz (Aligned to Video Categories: Recyclables, Organic / General Waste, E-Waste & Batteries) */}
+            {/* Part 2: Quick Resident Sustainability Quiz */}
             <div className="pt-6 border-t border-[#E5E7EB] space-y-4">
               <div className="flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-[#047857]" />

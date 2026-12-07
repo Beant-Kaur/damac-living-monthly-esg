@@ -58,7 +58,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom sleek scrollbar for scrollable panels (PC, Android & iOS) */
 .mobile-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
@@ -80,17 +79,6 @@
   border-radius: 9999px;
 }
 
-@keyframes modalRise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes viewFadeIn {
   from {
     opacity: 0;
@@ -102,54 +90,12 @@
   }
 }
 
-.animate-modal-rise {
-  animation: modalRise 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
 .animate-view-in {
   animation: viewFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-modal-rise,
   .animate-view-in {
     animation: none;
-  }
-}
-
-@page {
-  size: A4 portrait;
-  margin: 12mm;
-}
-
-@media print {
-  html,
-  body {
-    height: auto !important;
-    overflow: visible !important;
-    background: #ffffff !important;
-    color: #121417 !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .print-only-sheet {
-    position: static !important;
-    width: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    overflow: visible !important;
-    box-shadow: none !important;
-    border: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-  }
-
-  .print-avoid-break {
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 }

@@ -32,7 +32,7 @@ export interface EditorialMonthMeta {
   formatTag: string;
   themeTag: string;
   title: string;
-  description: string;
+  description?: string;
 }
 
 export interface Month3DigestCard {
@@ -54,11 +54,17 @@ export interface Month4QuizQuestion {
   explanation: string;
 }
 
+export interface Month4SurveyOption {
+  id: string;
+  label: string;
+  baseVotes: number;
+}
+
 export interface Month4SurveyQuestion {
   id: "carpool" | "ev" | "events";
   topic: string;
   question: string;
-  options: { id: string; label: string }[];
+  options: Month4SurveyOption[];
 }
 
 export interface WorkflowStage {
@@ -70,11 +76,6 @@ export interface WorkflowStage {
   teamRoleKey: "sustainability" | "damac";
   accent: "emerald" | "charcoal" | "gold";
   optional?: boolean;
-}
-
-export interface CommercialStageRowValues {
-  hours: string;
-  amount: string;
 }
 
 export interface CommercialValues {
@@ -91,11 +92,4 @@ export interface CommercialValues {
   packageAmountOverride: string;
   packagesCount: 12 | 24;
   currency: "AED" | "USD";
-}
-
-export interface AssumptionCardItem {
-  id: "inclusions" | "exclusions" | "payment";
-  title: string;
-  badge: string;
-  placeholderBullets: string[];
 }

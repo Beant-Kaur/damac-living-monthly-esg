@@ -10,9 +10,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "DAMAC Living App: Monthly Sustainability Series | Proposal & IoM Plan",
+  title: "DAMAC Living App: Monthly Sustainability Series",
   description:
-    "Monthly Sustainability Series proposal, 4-month editorial plan, workflow, commercials, and assumptions for DAMAC residents.",
+    "Monthly Sustainability Series editorial plan, workflow, commercials, and assumptions for DAMAC Living.",
   applicationName: "DAMAC Monthly Sustainability Series",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

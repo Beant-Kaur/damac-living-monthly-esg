@@ -1,16 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { FileDown, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import {
   formatMoney,
   useCommercialFees,
 } from "@/hooks/useCommercialFees";
 import type { CommercialValues } from "@/types/proposal";
-
-interface CommercialsTabProps {
-  onOpenExecutivePdf: () => void;
-}
 
 interface CommercialStageSpec {
   id: string;
@@ -26,7 +22,7 @@ const COMMERCIAL_STAGES: CommercialStageSpec[] = [
   {
     id: "stage-1",
     stage: "Stage 01 · Ideation",
-    scope: "Topic curation & alignment with DAMAC Community Managers",
+    scope: "Topic selection with DAMAC Community Managers",
     hoursKey: "stage1Hours",
     hoursPlaceholder: "[2 hrs]",
     amountKey: "stage1Amount",
@@ -35,7 +31,7 @@ const COMMERCIAL_STAGES: CommercialStageSpec[] = [
   {
     id: "stage-2",
     stage: "Stage 02 · Asset Creation",
-    scope: "Video, challenge, digest, or poll production & formatting",
+    scope: "Video, challenge, digest, or poll creation & formatting",
     hoursKey: "stage2Hours",
     hoursPlaceholder: "[Insert hrs]",
     amountKey: "stage2Amount",
@@ -44,7 +40,7 @@ const COMMERCIAL_STAGES: CommercialStageSpec[] = [
   {
     id: "stage-3",
     stage: "Stage 03 · Quality Gate",
-    scope: "Corporate Communications review & revisions",
+    scope: "Corporate Communications review & edits",
     hoursKey: "stage3Hours",
     hoursPlaceholder: "[Insert hrs]",
     amountKey: "stage3Amount",
@@ -53,7 +49,7 @@ const COMMERCIAL_STAGES: CommercialStageSpec[] = [
   {
     id: "stage-4",
     stage: "Stage 04 · Marketing Review (If Necessary)",
-    scope: "Optional design/brand alignment",
+    scope: "Optional design & layout check",
     hoursKey: "stage4Hours",
     hoursPlaceholder: "[Insert hrs]",
     amountKey: "stage4Amount",
@@ -62,7 +58,7 @@ const COMMERCIAL_STAGES: CommercialStageSpec[] = [
   {
     id: "stage-5",
     stage: "Stage 05 · Live Release",
-    scope: "App publishing handoff & monthly engagement summary",
+    scope: "App publishing handoff & monthly results summary",
     hoursKey: "stage5Hours",
     hoursPlaceholder: "[Insert hrs]",
     amountKey: "stage5Amount",
@@ -70,7 +66,7 @@ const COMMERCIAL_STAGES: CommercialStageSpec[] = [
   },
 ];
 
-export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
+export function CommercialsTab() {
   const { values, totals, updateField, clearFields } = useCommercialFees();
 
   const packagePlaceholder =
@@ -108,20 +104,19 @@ export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
 
   return (
     <div className="space-y-6 animate-view-in">
-      {/* Header & Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      {/* Header & Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-[20px] md:text-[24px] font-bold tracking-[-0.02em] text-[#121417]">
-            Commercials &amp; Internal IoM Investment Schedule
+            Commercials &amp; Annual Investment
           </h1>
           <p className="mt-1 text-[13.5px] text-[#525C6B]">
-            Aligned with the 5 workflow stages. Enter Planned Hours and Package
-            Amounts below, then choose 12 or 24 annual releases.
+            Planned hours and package amounts across all 5 stages, multiplied by
+            12 or 24 annual releases.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {/* Currency Switcher */}
           <div
             role="group"
             aria-label="Currency"
@@ -154,15 +149,6 @@ export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Placeholders</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenExecutivePdf}
-            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-[#10B981] px-4 py-2 text-[12.5px] font-bold text-[#052E22] hover:bg-[#34D399] transition-colors"
-          >
-            <FileDown className="w-4 h-4" strokeWidth={2.2} />
-            <span>Export Executive PDF Summary</span>
           </button>
         </div>
       </div>
@@ -216,7 +202,8 @@ export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
               Package Amount (1 Monthly Content Release)
             </h2>
             <p className="mt-0.5 text-[13px] text-[#065F46]">
-              Total Planned Hours: <strong className="tabular-nums">{totalHoursDisplay}</strong>
+              Total Planned Hours:{" "}
+              <strong className="tabular-nums">{totalHoursDisplay}</strong>
             </p>
           </div>
           <div className="flex flex-col gap-1">
@@ -283,7 +270,7 @@ export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
                   Package Amount (1 Monthly Content Release)
                 </td>
                 <td className="px-5 py-4 font-medium text-[#065F46]">
-                  Combined single-month turnkey release
+                  Combined single-month release
                 </td>
                 <td className="px-5 py-4 font-bold text-[#052E22] tabular-nums">
                   {totalHoursDisplay}
@@ -367,7 +354,7 @@ export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
         </div>
       </section>
 
-      {/* Closing Thank You Card */}
+      {/* Closing Card */}
       <section
         aria-label="Closing slide"
         className="rounded-2xl bg-white border border-[#E5E7EB] p-6 md:p-8 flex flex-col sm:flex-row items-center justify-between gap-4"
@@ -377,8 +364,7 @@ export function CommercialsTab({ onOpenExecutivePdf }: CommercialsTabProps) {
             Thank you!
           </h2>
           <p className="mt-1 text-[13.5px] text-[#525C6B]">
-            DAMAC Living App: Monthly Sustainability Series • Internal IoM
-            Budget Proposal
+            DAMAC Living App: Monthly Sustainability Series
           </p>
         </div>
 

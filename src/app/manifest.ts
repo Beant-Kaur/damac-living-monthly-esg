@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "DAMAC Living App: Monthly Sustainability Series",
     short_name: "DAMAC Sustainability",
     description:
-      "Monthly Sustainability Series proposal, 4-month editorial plan, and IoM budget brief for DAMAC Living.",
+      "Monthly Sustainability Series editorial plan and budget overview for DAMAC Living.",
     start_url: "/",
     display: "standalone",
     background_color: "#F8F9FA",
